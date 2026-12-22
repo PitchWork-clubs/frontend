@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CommunicationProvider, useCommunication } from '../context/communication.context';
 import { useActiveConversation } from '../hooks/use-conversation.hook';
 import type { Group } from '../types/communication.types';
@@ -22,25 +22,16 @@ function InitialConversationSelection({
   initialConversationId,
   initialConversationType,
 }: CommunicationLayoutProps) {
-  const {
-    activeConversationId,
-    activeConversationType,
-    selectConversation,
-  } = useCommunication();
+  const hasAppliedInitialSelection = useRef(false);
+  const { selectConversation } = useCommunication();
 
   useEffect(() => {
-    if (!initialConversationId || !initialConversationType) return;
-    if (
-      activeConversationId === initialConversationId &&
-      activeConversationType === initialConversationType
-    ) {
-      return;
-    }
+    if (hasAppliedInitialSelection.current) return;
+    hasAppliedInitialSelection.current = true;
 
+    if (!initialConversationId || !initialConversationType) return;
     selectConversation(initialConversationId, initialConversationType);
   }, [
-    activeConversationId,
-    activeConversationType,
     initialConversationId,
     initialConversationType,
     selectConversation,
