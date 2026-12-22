@@ -355,7 +355,7 @@ export default function ScoutingTargetDetailPage() {
               </div>
             ) : (
               <div className="py-8 text-center text-xs text-muted-foreground">
-                No evaluation reports filed yet. Click "Add Scout Report" to enter ratings.
+                No evaluation reports filed yet. Click &quot;Add Scout Report&quot; to enter ratings.
               </div>
             )}
 
@@ -367,7 +367,7 @@ export default function ScoutingTargetDetailPage() {
                   Scout Comments ({latestReport.scoutName})
                 </h4>
                 <p className="text-xs text-muted-foreground leading-relaxed italic">
-                  "{latestReport.notes}"
+                  &quot;{latestReport.notes}&quot;
                 </p>
               </div>
             )}
