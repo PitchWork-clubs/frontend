@@ -53,11 +53,19 @@ export default function Home() {
             >
               Get Started
             </Link>
-            <Link
+
+            {/*<Link
               href="#features"
               className="px-5 py-2.5 rounded-xl bg-white border border-secondary text-sm font-semibold text-zinc-700 hover:border-primary hover:text-primary hover:-translate-y-0.5 transition-all shadow-sm"
             >
               See how it works
+            </Link>*/}
+
+            <Link
+              href="/dashboard"
+              className="px-5 py-2.5 rounded-xl bg-white border border-secondary text-sm font-semibold text-zinc-700 hover:border-primary hover:text-primary hover:-translate-y-0.5 transition-all shadow-sm"
+            >
+              Dashboard
             </Link>
           </div>
 
