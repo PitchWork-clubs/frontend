@@ -1,10 +1,7 @@
 import type { ClubBrand } from "@/types/theme.types";
 
-/**
- * Temporarily lock the application to its light palette while retaining the
- * theme system for a future dark-mode release.
- */
-export const DARK_MODE_ENABLED = false;
+/** Enables the user-facing light, dark, and system theme options. */
+export const DARK_MODE_ENABLED = true;
 
 /**
  * Default PitchWork brand palette used when no custom club branding is provided.
