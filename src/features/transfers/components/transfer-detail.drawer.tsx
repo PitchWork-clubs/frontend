@@ -149,7 +149,13 @@ const SEVERITY_BADGE: Record<FindingSeverity, { label: string; style: string }> 
   },
 };
 
-export function TransferDetailDrawer({
+export function TransferDetailDrawer(props: TransferDetailDrawerProps) {
+  return props.isOpen && props.transfer ? (
+    <TransferDetailDrawerContent key={props.transfer.id} {...props} />
+  ) : null;
+}
+
+function TransferDetailDrawerContent({
   isOpen,
   onClose,
   transfer,
@@ -166,14 +172,19 @@ export function TransferDetailDrawer({
   const router = useRouter();
   // Inline counter form state
   const [showCounterForm, setShowCounterForm] = useState(false);
-  const [counterFee, setCounterFee] = useState<number>(0);
+  const [counterFee, setCounterFee] = useState<number>(
+    () => transfer?.currentOfferFee ?? 0
+  );
   const [counterTerms, setCounterTerms] = useState("");
   const [counterNotes, setCounterNotes] = useState("");
   const [citedFinding, setCitedFinding] = useState<{ id: string; condition: string } | null>(null);
 
   // History visibility & collapsible states
   const [showAllHistory, setShowAllHistory] = useState(false);
-  const [expandedOfferIds, setExpandedOfferIds] = useState<Record<string, boolean>>({});
+  const [expandedOfferIds, setExpandedOfferIds] = useState<Record<string, boolean>>(() => {
+    const latestOfferId = transfer?.negotiationHistory.at(-1)?.id;
+    return latestOfferId ? { [latestOfferId]: true } : {};
+  });
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -182,22 +193,6 @@ export function TransferDetailDrawer({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
-
-  useEffect(() => {
-    if (transfer) {
-      setCounterFee(transfer.currentOfferFee);
-      setCounterTerms("");
-      setCounterNotes("");
-      setShowCounterForm(false);
-      setCitedFinding(null);
-      setShowAllHistory(false);
-      // By default expand the latest offer
-      if (transfer.negotiationHistory.length > 0) {
-        const lastId = transfer.negotiationHistory[transfer.negotiationHistory.length - 1].id;
-        setExpandedOfferIds({ [lastId]: true });
-      }
-    }
-  }, [transfer]);
 
   if (!isOpen || !transfer) return null;
 
@@ -521,7 +516,7 @@ export function TransferDetailDrawer({
                                   <MessageSquare className="h-3 w-3 text-primary shrink-0" />
                                   Negotiation Comment
                                 </span>
-                                <p className="italic text-foreground/90 break-words">"{offer.notes}"</p>
+                                <p className="italic text-foreground/90 break-words">&quot;{offer.notes}&quot;</p>
                               </div>
                             )}
                           </div>
@@ -848,7 +843,7 @@ export function TransferDetailDrawer({
                 </div>
 
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  "{transfer.scoutingReport.notes}"
+                  &quot;{transfer.scoutingReport.notes}&quot;
                 </p>
               </div>
             )}

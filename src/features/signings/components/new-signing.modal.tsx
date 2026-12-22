@@ -22,7 +22,11 @@ interface NewSigningModalProps {
   isLoading?: boolean;
 }
 
-export function NewSigningModal({
+export function NewSigningModal(props: NewSigningModalProps) {
+  return props.isOpen ? <NewSigningModalContent {...props} /> : null;
+}
+
+function NewSigningModalContent({
   isOpen,
   onClose,
   onCreateSigning,
@@ -46,19 +50,6 @@ export function NewSigningModal({
   >([]);
 
   useEffect(() => {
-    if (!isOpen) {
-      setAthleteName("");
-      setContractLengthMonths(36);
-      setSalaryAmount(7500);
-      setSalaryPeriod("MONTHLY");
-      setSigningBonus(10000);
-      setEffectiveDate(new Date().toISOString().split("T")[0]);
-      setPerformanceAddOn("");
-      setSellOnClause("");
-      setRegistrationWindowOpen(true);
-      setOtherFees([]);
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) onClose();
     };

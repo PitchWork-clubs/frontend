@@ -15,7 +15,11 @@ interface CreateRoleModalProps {
   isLoading?: boolean;
 }
 
-export function CreateRoleModal({
+export function CreateRoleModal(props: CreateRoleModalProps) {
+  return props.isOpen ? <CreateRoleModalContent {...props} /> : null;
+}
+
+function CreateRoleModalContent({
   isOpen,
   onClose,
   onCreateRole,
@@ -25,15 +29,6 @@ export function CreateRoleModal({
   const [description, setDescription] = useState("");
   const [department, setDepartment] = useState<Department | "General">("General");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (isOpen) {
-      setName("");
-      setDescription("");
-      setDepartment("General");
-      setError("");
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

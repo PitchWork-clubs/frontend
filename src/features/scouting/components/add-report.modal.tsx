@@ -18,7 +18,11 @@ interface AddScoutingReportModalProps {
   isLoading?: boolean;
 }
 
-export function AddScoutingReportModal({
+export function AddScoutingReportModal(props: AddScoutingReportModalProps) {
+  return props.isOpen ? <AddScoutingReportModalContent {...props} /> : null;
+}
+
+function AddScoutingReportModalContent({
   isOpen,
   onClose,
   targetName,
@@ -38,22 +42,6 @@ export function AddScoutingReportModal({
     DEFENDING: 75,
     PHYSICAL: 75,
   });
-
-  useEffect(() => {
-    if (isOpen) {
-      setPosition(defaultPosition);
-      setEstimatedValue(250000);
-      setNotes("");
-      setAttributes({
-        PACE: 75,
-        SHOOTING: 75,
-        PASSING: 75,
-        DRIBBLING: 75,
-        DEFENDING: 75,
-        PHYSICAL: 75,
-      });
-    }
-  }, [isOpen, defaultPosition]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

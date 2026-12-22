@@ -24,7 +24,11 @@ const TEAMS = [
   "Women’s Senior Team",
 ];
 
-export function TakeAttendanceModal({
+export function TakeAttendanceModal(props: TakeAttendanceModalProps) {
+  return props.isOpen ? <TakeAttendanceModalContent {...props} /> : null;
+}
+
+function TakeAttendanceModalContent({
   isOpen,
   onClose,
   athletes,
@@ -36,7 +40,7 @@ export function TakeAttendanceModal({
   const [selectedTeam, setSelectedTeam] = useState(TEAMS[0]);
   const [attendanceMap, setAttendanceMap] = useState<
     Record<string, "Attended" | "Late" | "Excused" | "Absent">
-  >({});
+  >(() => Object.fromEntries(athletes.map((athlete) => [athlete.id, "Attended"])));
 
   // Filter athletes by selected team
   const teamAthletes = athletes.filter(
@@ -44,23 +48,12 @@ export function TakeAttendanceModal({
   );
 
   useEffect(() => {
-    if (isOpen) {
-      setSessionDate(new Date().toISOString().split("T")[0]);
-      setSelectedTeam(TEAMS[0]);
-      // Default everyone to Attended
-      const initialMap: Record<string, "Attended" | "Late" | "Excused" | "Absent"> = {};
-      athletes.forEach((a) => {
-        initialMap[a.id] = "Attended";
-      });
-      setAttendanceMap(initialMap);
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose, athletes]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

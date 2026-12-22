@@ -25,7 +25,13 @@ interface RoleDetailDrawerProps {
   isLoading?: boolean;
 }
 
-export function RoleDetailDrawer({
+export function RoleDetailDrawer(props: RoleDetailDrawerProps) {
+  return props.isOpen && props.role ? (
+    <RoleDetailDrawerContent key={props.role.id} {...props} />
+  ) : null;
+}
+
+function RoleDetailDrawerContent({
   isOpen,
   onClose,
   role,
@@ -34,15 +40,10 @@ export function RoleDetailDrawer({
   isLoading = false,
 }: RoleDetailDrawerProps) {
   const allPermissions = usePermissions();
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
+    () => role?.permissions || []
+  );
   const [hasChanges, setHasChanges] = useState(false);
-
-  useEffect(() => {
-    if (role) {
-      setSelectedPermissions(role.permissions || []);
-      setHasChanges(false);
-    }
-  }, [role, isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

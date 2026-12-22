@@ -30,7 +30,11 @@ const TEAMS = [
   "Under-13 Grassroots",
 ];
 
-export function ScheduleMatchModal({
+export function ScheduleMatchModal(props: ScheduleMatchModalProps) {
+  return props.isOpen ? <ScheduleMatchModalContent {...props} /> : null;
+}
+
+function ScheduleMatchModalContent({
   isOpen,
   onClose,
   onScheduleMatch,
@@ -47,17 +51,6 @@ export function ScheduleMatchModal({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (isOpen) {
-      setTeam(TEAMS[0]);
-      setOpponent("");
-      setCompetition("National League — Matchday 1");
-      setDate(new Date().toISOString().split("T")[0]);
-      setTime("15:00 CAT");
-      setVenue("Amahoro National Stadium");
-      setIsHome(true);
-      setError("");
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) onClose();
     };

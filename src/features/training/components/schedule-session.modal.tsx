@@ -27,7 +27,11 @@ const inputClassName =
   "h-10 w-full rounded-xl border border-border bg-muted/40 px-3 text-sm text-foreground focus:bg-card focus:outline-none focus:ring-1 focus:ring-primary";
 const labelClassName = "mb-1.5 block text-xs font-semibold text-foreground";
 
-export function ScheduleSessionModal({ isOpen, onClose, onCreate }: ScheduleSessionModalProps) {
+export function ScheduleSessionModal(props: ScheduleSessionModalProps) {
+  return props.isOpen ? <ScheduleSessionModalContent {...props} /> : null;
+}
+
+function ScheduleSessionModalContent({ isOpen, onClose, onCreate }: ScheduleSessionModalProps) {
   const [title, setTitle] = useState("");
   const [team, setTeam] = useState("Senior First Team");
   const [date, setDate] = useState("");
@@ -40,18 +44,6 @@ export function ScheduleSessionModal({ isOpen, onClose, onCreate }: ScheduleSess
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!isOpen) return;
-    setTitle("");
-    setTeam("Senior First Team");
-    setDate("");
-    setStartTime("18:00");
-    setEndTime("19:30");
-    setPitch("");
-    setCoach("");
-    setTotalAthletes("26");
-    setType("Tactical");
-    setError("");
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };

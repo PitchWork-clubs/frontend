@@ -12,21 +12,23 @@ interface ScheduleMedicalModalProps {
   isLoading?: boolean;
 }
 
-export function ScheduleMedicalModal({
+export function ScheduleMedicalModal(props: ScheduleMedicalModalProps) {
+  return props.isOpen && props.transfer ? (
+    <ScheduleMedicalModalContent key={props.transfer.id} {...props} />
+  ) : null;
+}
+
+function ScheduleMedicalModalContent({
   isOpen,
   transfer,
   onClose,
   onSchedule,
   isLoading = false,
 }: ScheduleMedicalModalProps) {
-  const [examDate, setExamDate] = useState("");
-  const [clinician, setClinician] = useState("");
-
-  useEffect(() => {
-    if (!transfer) return;
-    setExamDate(transfer.medicalExam?.examDate || new Date().toISOString().slice(0, 10));
-    setClinician(transfer.medicalExam?.clinician || "");
-  }, [transfer]);
+  const [examDate, setExamDate] = useState(
+    () => transfer?.medicalExam?.examDate || new Date().toISOString().slice(0, 10)
+  );
+  const [clinician, setClinician] = useState(() => transfer?.medicalExam?.clinician || "");
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

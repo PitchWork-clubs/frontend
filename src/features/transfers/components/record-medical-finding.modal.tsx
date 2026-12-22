@@ -24,16 +24,15 @@ interface RecordMedicalFindingModalProps {
   isLoading?: boolean;
 }
 
-export function RecordMedicalFindingModal({ isOpen, transfer, onClose, onRecord, existingFindings = [], isLoading = false }: RecordMedicalFindingModalProps) {
+export function RecordMedicalFindingModal(props: RecordMedicalFindingModalProps) {
+  return props.isOpen && props.transfer ? (
+    <RecordMedicalFindingModalContent key={props.transfer.id} {...props} />
+  ) : null;
+}
+
+function RecordMedicalFindingModalContent({ isOpen, transfer, onClose, onRecord, existingFindings = [], isLoading = false }: RecordMedicalFindingModalProps) {
   const [findings, setFindings] = useState<MedicalFindingInput[]>([createEmptyFinding()]);
   const [expandedFindings, setExpandedFindings] = useState<Record<number, boolean>>({ 0: true });
-
-  useEffect(() => {
-    if (isOpen) {
-      setFindings([createEmptyFinding()]);
-      setExpandedFindings({ 0: true });
-    }
-  }, [isOpen, transfer]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

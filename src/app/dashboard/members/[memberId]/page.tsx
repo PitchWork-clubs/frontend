@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense, use } from "react";
+import { useState, Suspense, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -55,19 +55,10 @@ function MemberDetailContent({ memberId }: { memberId: string }) {
   const [activeTab, setActiveTab] = useState<"overview" | "permissions" | "medical" | "activity">("overview");
 
   // Granular Direct Permissions state
-  const [directPermissions, setDirectPermissions] = useState<string[]>([]);
-  const [revokedPermissions, setRevokedPermissions] = useState<string[]>([]);
+  const [permissionEdits, setPermissionEdits] = useState<{ direct: string[]; revoked: string[] } | null>(null);
+  const directPermissions = permissionEdits?.direct ?? member?.directPermissions ?? [];
+  const revokedPermissions = permissionEdits?.revoked ?? member?.revokedPermissions ?? [];
   const [hasPermChanges, setHasPermChanges] = useState(false);
-
-  // Sync direct permissions when member loads — intentional URL→state sync
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    if (member) {
-      setDirectPermissions(member.directPermissions || []);
-      setRevokedPermissions(member.revokedPermissions || []);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [member?.id]);
 
   // Sync changeRole query param
   const isRolePickerOpen = changeRoleParam === "active" || changeRoleParam === "true";
@@ -107,13 +98,11 @@ function MemberDetailContent({ memberId }: { memberId: string }) {
   };
 
   const handleToggleDirectGrant = (permId: string) => {
-    setDirectPermissions((prev) => {
-      const next = prev.includes(permId)
-        ? prev.filter((id) => id !== permId)
-        : [...prev, permId];
-      setHasPermChanges(true);
-      return next;
-    });
+    const next = directPermissions.includes(permId)
+      ? directPermissions.filter((id) => id !== permId)
+      : [...directPermissions, permId];
+    setPermissionEdits({ direct: next, revoked: revokedPermissions });
+    setHasPermChanges(true);
   };
 
   const handleSaveDirectPermissions = () => {

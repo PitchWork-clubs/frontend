@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -112,29 +112,11 @@ function TransfersContent() {
 
   // Drawer & Modal State
   const [selectedTransfer, setSelectedTransfer] = useState<Transfer | null>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // Sync state with URL query parameters
-  useEffect(() => {
-    if (transferIdParam) {
-      const found = transfers.find((t) => t.id === transferIdParam);
-      if (found) {
-        setSelectedTransfer(found);
-        setIsDrawerOpen(true);
-      } else {
-        setIsDrawerOpen(false);
-      }
-    } else {
-      setIsDrawerOpen(false);
-    }
-
-    if (openTransferParam === "active" || openTransferParam === "true") {
-      setIsModalOpen(true);
-    } else {
-      setIsModalOpen(false);
-    }
-  }, [transferIdParam, openTransferParam, transfers]);
+  const urlTransfer = transfers.find((t) => t.id === transferIdParam) ?? null;
+  const activeTransfer = urlTransfer ?? selectedTransfer;
+  const isDrawerOpen = Boolean(urlTransfer || (selectedTransfer && !transferIdParam));
+  const isTransferModalOpen = isModalOpen || openTransferParam === "active" || openTransferParam === "true";
 
   // Search & tab filtering
   const filteredTransfers = transfers.filter((t) => {
@@ -172,12 +154,10 @@ function TransfersContent() {
   // URL Handlers
   const handleOpenDrawer = (transfer: Transfer) => {
     setSelectedTransfer(transfer);
-    setIsDrawerOpen(true);
     router.push(`/dashboard/transfers?transferId=${transfer.id}`);
   };
 
   const handleCloseDrawer = () => {
-    setIsDrawerOpen(false);
     setSelectedTransfer(null);
     router.push("/dashboard/transfers");
   };
@@ -660,7 +640,7 @@ function TransfersContent() {
       <TransferDetailDrawer
         isOpen={isDrawerOpen}
         onClose={handleCloseDrawer}
-        transfer={selectedTransfer}
+        transfer={activeTransfer}
         onCounterOffer={handleCounterOffer}
         onCounterBasedOnFinding={handleCounterBasedOnFinding}
         onAccept={handleAcceptTransfer}
@@ -681,7 +661,7 @@ function TransfersContent() {
 
       {/* Open Transfer Modal */}
       <OpenTransferModal
-        isOpen={isModalOpen}
+        isOpen={isTransferModalOpen}
         onClose={handleCloseModal}
         onCreateTransfer={handleCreateTransfer}
         isLoading={createTransferMutation.isPending}

@@ -31,7 +31,11 @@ const CATEGORIES = [
   "Grassroots",
 ];
 
-export function CreateTeamModal({
+export function CreateTeamModal(props: CreateTeamModalProps) {
+  return props.isOpen ? <CreateTeamModalContent {...props} /> : null;
+}
+
+function CreateTeamModalContent({
   isOpen,
   onClose,
   onCreateTeam,
@@ -46,17 +50,6 @@ export function CreateTeamModal({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (isOpen) {
-      setName("");
-      setCategory(CATEGORIES[0]);
-      setHeadCoach("");
-      setAssistantCoach("");
-      setAthleteCount(18);
-      setLeague("");
-      setHomePitch("Pitch A");
-      setError("");
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) onClose();
     };

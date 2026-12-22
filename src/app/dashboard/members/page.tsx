@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Filter, Plus } from "lucide-react";
 import {
@@ -36,7 +36,6 @@ function MembersContent() {
   // Dialog / Drawer States
   const [selectedMemberForDrawer, setSelectedMemberForDrawer] =
     useState<Member | null>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const [selectedMemberForRolePicker, setSelectedMemberForRolePicker] =
     useState<Member | null>(null);
@@ -44,27 +43,11 @@ function MembersContent() {
   const [selectedMemberForRemove, setSelectedMemberForRemove] =
     useState<Member | null>(null);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    if (membershipIdParam && members.length > 0) {
-      const foundMember = members.find((m) => m.id === membershipIdParam);
-      if (foundMember) {
-        setSelectedMemberForDrawer(foundMember);
-
-        if (changeRoleParam === "active" || changeRoleParam === "true") {
-          setSelectedMemberForRolePicker(foundMember);
-        }
-
-        if (removeMemberParam === "active" || removeMemberParam === "true") {
-          setSelectedMemberForRemove(foundMember);
-        }
-
-        setIsDrawerOpen(true);
-      }
-    } else {
-      setIsDrawerOpen(false);
-    }
-  }, [membershipIdParam, changeRoleParam, removeMemberParam, members]);
+  const urlMember = members.find((m) => m.id === membershipIdParam) ?? null;
+  const activeMember = urlMember ?? selectedMemberForDrawer;
+  const activeRoleMember = urlMember ?? selectedMemberForRolePicker;
+  const activeRemoveMember = urlMember ?? selectedMemberForRemove;
+  const isDrawerOpen = Boolean(urlMember || (selectedMemberForDrawer && !membershipIdParam));
 
   const isRolePickerOpen =
     Boolean(membershipIdParam) &&
@@ -102,12 +85,11 @@ function MembersContent() {
   // Handlers with URL Query Params Syncing
   const handleOpenDrawer = (member: Member) => {
     setSelectedMemberForDrawer(member);
-    setIsDrawerOpen(true);
     router.push(`/dashboard/members?membershipId=${member.id}`);
   };
 
   const handleCloseDrawer = () => {
-    setIsDrawerOpen(false);
+    setSelectedMemberForDrawer(null);
     router.push("/dashboard/members");
   };
 
@@ -119,8 +101,8 @@ function MembersContent() {
   };
 
   const handleCloseRolePicker = () => {
-    if (selectedMemberForDrawer) {
-      router.push(`/dashboard/members?membershipId=${selectedMemberForDrawer.id}`);
+    if (activeMember) {
+      router.push(`/dashboard/members?membershipId=${activeMember.id}`);
     } else {
       router.push("/dashboard/members");
     }
@@ -140,10 +122,10 @@ function MembersContent() {
   };
 
   const handleConfirmRolePick = (roleId: string) => {
-    if (!selectedMemberForRolePicker) return;
+    if (!activeRoleMember) return;
     updateRoleMutation.mutate(
       {
-        memberId: selectedMemberForRolePicker.id,
+        memberId: activeRoleMember.id,
         roleId,
       },
       {
@@ -170,8 +152,8 @@ function MembersContent() {
   };
 
   const handleConfirmRemove = () => {
-    if (!selectedMemberForRemove) return;
-    removeMemberMutation.mutate(selectedMemberForRemove.id, {
+    if (!activeRemoveMember) return;
+    removeMemberMutation.mutate(activeRemoveMember.id, {
       onSuccess: () => {
         handleCloseDrawer();
       },

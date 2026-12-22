@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
@@ -47,45 +47,13 @@ function ScoutingContent() {
 
   const [selectedTargetForReport, setSelectedTargetForReport] = useState<ScoutingTarget | null>(null);
   const [isAddReportModalOpen, setIsAddReportModalOpen] = useState(false);
+  const urlTarget = targets.find((target) => target.id === targetIdParam) ?? null;
+  const activeTarget = urlTarget ?? selectedTargetForDrawer;
+  const activeReportTarget = urlTarget ?? selectedTargetForReport;
+  const isReportOpen = isAddReportModalOpen || (Boolean(urlTarget) && (addReportParam === "active" || addReportParam === "true"));
 
   // Derive modal/drawer states from URL params (no setState in effect)
   const isCreateModalOpen = createTargetParam === "active" || createTargetParam === "true";
-
-  // Sync drawer/modal state with URL params — intentional URL→state sync
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    if (isLoading) return;
-
-    if (isLoading) return;
-
-    if (targets.length === 0) {
-      setIsDrawerOpen(false);
-      setIsAddReportModalOpen(false);
-      return;
-    }
-
-    // Check targetId
-    if (targetIdParam) {
-      const found = targets.find((t) => t.id === targetIdParam);
-      if (found) {
-        setSelectedTargetForDrawer(found);
-        setIsDrawerOpen(true);
-
-        if (addReportParam === "active" || addReportParam === "true") {
-          setSelectedTargetForReport(found);
-          setIsAddReportModalOpen(true);
-        } else {
-          setIsAddReportModalOpen(false);
-        }
-      } else {
-        setIsDrawerOpen(false);
-        setIsAddReportModalOpen(false);
-      }
-    } else {
-      setIsDrawerOpen(false);
-      setIsAddReportModalOpen(false);
-    }
-  }, [targetIdParam, addReportParam, targets, isLoading]);
 
   // Derived list
   const filteredTargets = targets.filter((target) => {
@@ -486,20 +454,20 @@ function ScoutingContent() {
       <ProspectDetailDrawer
         isOpen={isDrawerOpen}
         onClose={handleCloseDrawer}
-        target={selectedTargetForDrawer}
+        target={activeTarget}
         onAddReportClick={() => {
-          if (selectedTargetForDrawer) {
-            handleOpenAddReportModal(selectedTargetForDrawer);
+          if (activeTarget) {
+            handleOpenAddReportModal(activeTarget);
           }
         }}
         onShortlist={() => {
-          if (selectedTargetForDrawer) handleShortlist(selectedTargetForDrawer);
+          if (activeTarget) handleShortlist(activeTarget);
         }}
         onOpenTransfer={() => {
-          if (selectedTargetForDrawer) handleOpenTransferAction(selectedTargetForDrawer);
+          if (activeTarget) handleOpenTransferAction(activeTarget);
         }}
         onDrop={() => {
-          if (selectedTargetForDrawer) handleDropProspect(selectedTargetForDrawer);
+          if (activeTarget) handleDropProspect(activeTarget);
         }}
       />
 
@@ -510,12 +478,12 @@ function ScoutingContent() {
         isLoading={createTargetMutation.isPending}
       />
 
-      {selectedTargetForReport && (
+      {activeReportTarget && (
         <AddScoutingReportModal
-          isOpen={isAddReportModalOpen}
+          isOpen={isReportOpen}
           onClose={handleCloseAddReportModal}
-          targetName={selectedTargetForReport.externalName}
-          defaultPosition={selectedTargetForReport.primaryPosition}
+          targetName={activeReportTarget.externalName}
+          defaultPosition={activeReportTarget.primaryPosition}
           onAddReport={handleAddReport}
           isLoading={addReportMutation.isPending}
         />

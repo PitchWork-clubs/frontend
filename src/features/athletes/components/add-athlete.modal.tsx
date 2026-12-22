@@ -39,7 +39,11 @@ const POSITIONS = [
   "Goalkeeper",
 ];
 
-export function AddAthleteModal({
+export function AddAthleteModal(props: AddAthleteModalProps) {
+  return props.isOpen ? <AddAthleteModalContent {...props} /> : null;
+}
+
+function AddAthleteModalContent({
   isOpen,
   onClose,
   onAddAthlete,
@@ -55,16 +59,6 @@ export function AddAthleteModal({
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (isOpen) {
-      setName("");
-      setTeam(TEAMS[0]);
-      setPosition(POSITIONS[0]);
-      setNumber("");
-      setStatus("Active");
-      setJoined(new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }));
-      setError("");
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) onClose();
     };

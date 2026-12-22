@@ -29,7 +29,11 @@ const HIRE_ROLES: HireRole[] = [
   "Executive",
 ];
 
-export function NewHireModal({
+export function NewHireModal(props: NewHireModalProps) {
+  return props.isOpen ? <NewHireModalContent {...props} /> : null;
+}
+
+function NewHireModalContent({
   isOpen,
   onClose,
   onCreateHire,
@@ -47,17 +51,6 @@ export function NewHireModal({
   );
 
   useEffect(() => {
-    if (!isOpen) {
-      setPersonName("");
-      setPersonEmail("");
-      setRole("Coach");
-      setContractLengthMonths(24);
-      setSalaryAmount(5000);
-      setSalaryPeriod("MONTHLY");
-      setSigningBonus(5000);
-      setStartDate(new Date().toISOString().split("T")[0]);
-    }
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) onClose();
     };

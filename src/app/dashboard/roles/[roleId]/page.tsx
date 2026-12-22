@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense, use } from "react";
+import { useState, Suspense, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -44,20 +44,12 @@ function RoleDetailContent({ roleId }: { roleId: string }) {
   const role = roles.find((r) => r.id === roleId);
 
   const [activeTab, setActiveTab] = useState<"matrix" | "members" | "activity">("matrix");
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const [permissionEdits, setPermissionEdits] = useState<string[] | null>(null);
+  const selectedPermissions = permissionEdits ?? role?.permissions ?? [];
   const [hasChanges, setHasChanges] = useState(false);
 
   // Derive isDeleteConfirmOpen from URL params
   const isDeleteConfirmOpen = deleteRoleParam === "active" || deleteRoleParam === "true";
-
-  // Sync selected permissions when role loads — intentional data→state sync
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    if (role) {
-      setSelectedPermissions(role.permissions || []);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role?.id]);
 
   // Sync deleteRole query param — derived above as isDeleteConfirmOpen
 
@@ -96,13 +88,11 @@ function RoleDetailContent({ roleId }: { roleId: string }) {
   };
 
   const handleToggle = (permissionId: string) => {
-    setSelectedPermissions((prev) => {
-      const next = prev.includes(permissionId)
-        ? prev.filter((id) => id !== permissionId)
-        : [...prev, permissionId];
-      setHasChanges(true);
-      return next;
-    });
+    const next = selectedPermissions.includes(permissionId)
+      ? selectedPermissions.filter((id) => id !== permissionId)
+      : [...selectedPermissions, permissionId];
+    setPermissionEdits(next);
+    setHasChanges(true);
   };
 
   const handleSelectCategoryAll = (category: PermissionCategory) => {
@@ -111,16 +101,14 @@ function RoleDetailContent({ roleId }: { roleId: string }) {
       .map((p) => p.id);
     const allSelected = catPerms.every((id) => selectedPermissions.includes(id));
 
-    setSelectedPermissions((prev) => {
-      let next: string[];
+    let next: string[];
       if (allSelected) {
-        next = prev.filter((id) => !catPerms.includes(id));
+        next = selectedPermissions.filter((id) => !catPerms.includes(id));
       } else {
-        next = Array.from(new Set([...prev, ...catPerms]));
+        next = Array.from(new Set([...selectedPermissions, ...catPerms]));
       }
-      setHasChanges(true);
-      return next;
-    });
+    setPermissionEdits(next);
+    setHasChanges(true);
   };
 
   const handleSave = () => {

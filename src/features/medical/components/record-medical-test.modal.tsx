@@ -24,7 +24,11 @@ const TYPE_LABEL: Record<MedicalRecordType, string> = {
   DOPING_TEST: "Doping test",
 };
 
-export function RecordMedicalTestModal({
+export function RecordMedicalTestModal(props: RecordMedicalTestModalProps) {
+  return props.isOpen ? <RecordMedicalTestModalContent {...props} /> : null;
+}
+
+function RecordMedicalTestModalContent({
   isOpen,
   onClose,
   onCreate,
@@ -53,16 +57,16 @@ export function RecordMedicalTestModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (type === "INJURY") {
+  const handleTypeChange = (nextType: MedicalRecordType) => {
+    setType(nextType);
+    if (nextType === "INJURY") {
       setStatus("ACTIVE");
       setResult("FLAGGED");
-    }
-    if (type === "DOPING_TEST") {
+    } else if (nextType === "DOPING_TEST") {
       setStatus("RECOVERED");
       setResult("PENDING");
     }
-  }, [type]);
+  };
 
   if (!isOpen) return null;
 
@@ -109,7 +113,7 @@ export function RecordMedicalTestModal({
                 </select>
               </label>
               <label className="space-y-1"><span className="font-medium text-foreground">Record type</span>
-                <select value={type} onChange={(event) => setType(event.target.value as MedicalRecordType)} className="w-full rounded-xl border border-input bg-background px-3 py-2 text-foreground">
+                <select value={type} onChange={(event) => handleTypeChange(event.target.value as MedicalRecordType)} className="w-full rounded-xl border border-input bg-background px-3 py-2 text-foreground">
                   {(Object.keys(TYPE_LABEL) as MedicalRecordType[]).map((recordType) => <option key={recordType} value={recordType}>{TYPE_LABEL[recordType]}</option>)}
                 </select>
               </label>

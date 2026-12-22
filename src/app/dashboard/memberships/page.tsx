@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Filter, Plus } from "lucide-react";
 import {
@@ -39,7 +39,6 @@ function MembershipsContent() {
   // Dialog / Drawer States
   const [selectedMembershipForDrawer, setSelectedMembershipForDrawer] =
     useState<Membership | null>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const [selectedMembershipForRolePicker, setSelectedMembershipForRolePicker] =
     useState<Membership | null>(null);
@@ -47,28 +46,11 @@ function MembershipsContent() {
   const [selectedMembershipForRemove, setSelectedMembershipForRemove] =
     useState<Membership | null>(null);
 
-  // Sync drawer state with query params — intentional URL→state sync
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    if (membershipIdParam && memberships.length > 0) {
-      const foundMembership = memberships.find((m) => m.id === membershipIdParam);
-      if (foundMembership) {
-        setSelectedMembershipForDrawer(foundMembership);
-
-        if (changeRoleParam === "active" || changeRoleParam === "true") {
-          setSelectedMembershipForRolePicker(foundMembership);
-        }
-
-        if (removeMemberParam === "active" || removeMemberParam === "true") {
-          setSelectedMembershipForRemove(foundMembership);
-        }
-
-        setIsDrawerOpen(true);
-      }
-    } else {
-      setIsDrawerOpen(false);
-    }
-  }, [membershipIdParam, changeRoleParam, removeMemberParam, memberships]);
+  const urlMembership = memberships.find((m) => m.id === membershipIdParam) ?? null;
+  const activeMembership = urlMembership ?? selectedMembershipForDrawer;
+  const activeRoleMembership = urlMembership ?? selectedMembershipForRolePicker;
+  const activeRemoveMembership = urlMembership ?? selectedMembershipForRemove;
+  const isDrawerOpen = Boolean(urlMembership || (selectedMembershipForDrawer && !membershipIdParam));
 
   const isRolePickerOpen =
     Boolean(membershipIdParam) &&
@@ -109,12 +91,11 @@ function MembershipsContent() {
   // Handlers with URL Query Params Syncing
   const handleOpenDrawer = (membership: Membership) => {
     setSelectedMembershipForDrawer(membership);
-    setIsDrawerOpen(true);
     router.push(`/dashboard/memberships?membershipId=${membership.id}`);
   };
 
   const handleCloseDrawer = () => {
-    setIsDrawerOpen(false);
+    setSelectedMembershipForDrawer(null);
     router.push("/dashboard/memberships");
   };
 
@@ -147,10 +128,10 @@ function MembershipsContent() {
   };
 
   const handleConfirmRolePick = (roleId: string) => {
-    if (!selectedMembershipForRolePicker) return;
+    if (!activeRoleMembership) return;
     updateRoleMutation.mutate(
       {
-        memberId: selectedMembershipForRolePicker.id,
+        memberId: activeRoleMembership.id,
         roleId,
       },
       {
@@ -169,16 +150,16 @@ function MembershipsContent() {
   };
 
   const handleCloseRemoveConfirm = () => {
-    if (selectedMembershipForDrawer) {
-      router.push(`/dashboard/memberships?membershipId=${selectedMembershipForDrawer.id}`);
+    if (activeMembership) {
+      router.push(`/dashboard/memberships?membershipId=${activeMembership.id}`);
     } else {
       router.push("/dashboard/memberships");
     }
   };
 
   const handleConfirmRemove = () => {
-    if (!selectedMembershipForRemove) return;
-    removeMemberMutation.mutate(selectedMembershipForRemove.id, {
+    if (!activeRemoveMembership) return;
+    removeMemberMutation.mutate(activeRemoveMembership.id, {
       onSuccess: () => {
         handleCloseDrawer();
       },
@@ -408,7 +389,7 @@ function MembershipsContent() {
       <RolePickerModal
         isOpen={isRolePickerOpen}
         onClose={handleCloseRolePicker}
-        member={selectedMembershipForRolePicker}
+        member={activeRoleMembership}
         onSelectRole={handleConfirmRolePick}
         isLoading={updateRoleMutation.isPending}
       />
@@ -416,7 +397,7 @@ function MembershipsContent() {
       {/* Remove Confirmation Dialog */}
       <ConfirmDialog
         isOpen={isRemoveConfirmOpen}
-        title={`Remove ${selectedMembershipForRemove?.name} from Club?`}
+        title={`Remove ${activeRemoveMembership?.name} from Club?`}
         description="This action will revoke all access privileges for this membership. You can re-invite them later if needed."
         confirmText="Remove Membership"
         isDestructive

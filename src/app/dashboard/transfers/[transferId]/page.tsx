@@ -347,7 +347,7 @@ export default function TransferDetailPage({
             <strong className="text-foreground">
               {disqualifyingFinding?.condition || "Severe Clinical Condition"}
             </strong>
-            . The transfer process is ended and the athlete's scouting record has been updated to Dropped.
+            . The transfer process is ended and the athlete&apos;s scouting record has been updated to Dropped.
           </p>
         </div>
       )}
@@ -467,7 +467,7 @@ export default function TransferDetailPage({
                               <MessageSquare className="h-3 w-3 text-primary" />
                               Negotiation Comment
                             </span>
-                            <p className="italic text-foreground/90">"{offer.notes}"</p>
+                            <p className="italic text-foreground/90">&quot;{offer.notes}&quot;</p>
                           </div>
                         )}
                       </div>
@@ -767,7 +767,7 @@ export default function TransferDetailPage({
                   Scout Analysis Notes:
                 </span>
                 <p className="text-muted-foreground leading-relaxed">
-                  "{transfer.scoutingReport.notes}"
+                  &quot;{transfer.scoutingReport.notes}&quot;
                 </p>
               </div>
             </div>

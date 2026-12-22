@@ -24,7 +24,11 @@ interface AddRecordModalProps {
   isLoading?: boolean;
 }
 
-export function AddRecordModal({
+export function AddRecordModal(props: AddRecordModalProps) {
+  return props.isOpen ? <AddRecordModalContent {...props} /> : null;
+}
+
+function AddRecordModalContent({
   isOpen,
   onClose,
   onCreateRecord,
@@ -45,19 +49,6 @@ export function AddRecordModal({
   const [recordDate, setRecordDate] = useState<string>(getTodayLocalDateStr());
   const [linkedEntityName, setLinkedEntityName] = useState<string>("");
   const [error, setError] = useState<string>("");
-
-  useEffect(() => {
-    if (isOpen) {
-      setType("INCOME");
-      setCategory("SPONSORSHIP");
-      setAmount("");
-      setCurrency("USD");
-      setDescription("");
-      setRecordDate(getTodayLocalDateStr());
-      setLinkedEntityName("");
-      setError("");
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

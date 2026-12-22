@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Shield,
@@ -43,7 +43,6 @@ function RolesContent() {
   // Modals & Drawers
   const [selectedRoleForDetail, setSelectedRoleForDetail] =
     useState<Role | null>(null);
-  const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
 
   const [selectedRoleForDelete, setSelectedRoleForDelete] =
     useState<Role | null>(null);
@@ -53,22 +52,10 @@ function RolesContent() {
   const isDeleteConfirmOpen =
     Boolean(roleIdParam) && (deleteRoleParam === "active" || deleteRoleParam === "true");
 
-  // Sync selected role for detail/delete — intentional URL→state sync
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    if (roleIdParam && roles.length > 0) {
-      const targetRole = roles.find((r) => r.id === roleIdParam);
-      if (targetRole) {
-        setSelectedRoleForDetail(targetRole);
-        if (deleteRoleParam === "active" || deleteRoleParam === "true") {
-          setSelectedRoleForDelete(targetRole);
-        }
-        setIsDetailDrawerOpen(true);
-      }
-    } else {
-      setIsDetailDrawerOpen(false);
-    }
-  }, [roleIdParam, deleteRoleParam, roles]);
+  const urlRole = roles.find((r) => r.id === roleIdParam) ?? null;
+  const activeRole = urlRole ?? selectedRoleForDetail;
+  const activeDeleteRole = urlRole ?? selectedRoleForDelete;
+  const isDetailDrawerOpen = Boolean(urlRole || (selectedRoleForDetail && !roleIdParam));
 
   const filteredRoles = roles.filter(
     (role) =>
@@ -86,12 +73,10 @@ function RolesContent() {
   // Handlers with URL Syncing
   const handleOpenDetail = (role: Role) => {
     setSelectedRoleForDetail(role);
-    setIsDetailDrawerOpen(true);
     router.push(`/dashboard/roles?roleId=${role.id}`);
   };
 
   const handleCloseDetail = () => {
-    setIsDetailDrawerOpen(false);
     router.push("/dashboard/roles");
   };
 
@@ -138,16 +123,16 @@ function RolesContent() {
   };
 
   const handleCloseDeleteConfirm = () => {
-    if (selectedRoleForDetail) {
-      router.push(`/dashboard/roles?roleId=${selectedRoleForDetail.id}`);
+    if (activeRole) {
+      router.push(`/dashboard/roles?roleId=${activeRole.id}`);
     } else {
       router.push("/dashboard/roles");
     }
   };
 
   const handleConfirmDeleteRole = () => {
-    if (!selectedRoleForDelete) return;
-    deleteRoleMutation.mutate(selectedRoleForDelete.id, {
+    if (!activeDeleteRole) return;
+    deleteRoleMutation.mutate(activeDeleteRole.id, {
       onSuccess: () => {
         handleCloseDetail();
       },
@@ -341,7 +326,7 @@ function RolesContent() {
       <RoleDetailDrawer
         isOpen={isDetailDrawerOpen}
         onClose={handleCloseDetail}
-        role={selectedRoleForDetail}
+        role={activeRole}
         onSavePermissions={handleSavePermissions}
         onDeleteRole={handleOpenDeleteConfirm}
         isLoading={updatePermissionsMutation.isPending}
@@ -358,7 +343,7 @@ function RolesContent() {
       {/* Delete Role Confirmation Dialog with ?deleteRole=active */}
       <ConfirmDialog
         isOpen={isDeleteConfirmOpen}
-        title={`Delete Role "${selectedRoleForDelete?.name}"?`}
+        title={`Delete Role "${activeDeleteRole?.name}"?`}
         description="Are you sure you want to delete this custom role? Staff members assigned to this role will need to be re-assigned."
         confirmText="Delete Role"
         isDestructive

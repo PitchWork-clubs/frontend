@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -85,26 +85,12 @@ function SigningsContent() {
 
   // Drawer & Modal state
   const [selectedSigning, setSelectedSigning] = useState<Signing | null>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Derive open states from URL params (no setState in effect)
-  const isDrawerOpenFromParam = Boolean(signingIdParam && signings.find((s) => s.id === signingIdParam));
+  const urlSigning = signings.find((s) => s.id === signingIdParam) ?? null;
+  const activeSigning = urlSigning ?? selectedSigning;
+  const isDrawerOpen = Boolean(urlSigning || (selectedSigning && !signingIdParam));
   const isModalOpen = newSigningParam === "active" || newSigningParam === "true";
-
-  // Sync selected signing with URL param (effect only sets selected item, not booleans)
-  useEffect(() => {
-    if (signingIdParam) {
-      const found = signings.find((s) => s.id === signingIdParam);
-      if (found) {
-        setSelectedSigning(found);
-        setIsDrawerOpen(true);
-      } else {
-        setIsDrawerOpen(false);
-      }
-    } else {
-      setIsDrawerOpen(false);
-    }
-  }, [signingIdParam, signings]);
 
   // Client search filter
   const filteredSignings = signings.filter((s) => {
@@ -121,12 +107,10 @@ function SigningsContent() {
   // Handlers with URL param sync
   const handleOpenDrawer = (signing: Signing) => {
     setSelectedSigning(signing);
-    setIsDrawerOpen(true);
     router.push(`/dashboard/signings?signingId=${signing.id}`);
   };
 
   const handleCloseDrawer = () => {
-    setIsDrawerOpen(false);
     setSelectedSigning(null);
     router.push("/dashboard/signings");
   };
@@ -499,7 +483,7 @@ function SigningsContent() {
       <SigningDetailDrawer
         isOpen={isDrawerOpen}
         onClose={handleCloseDrawer}
-        signing={selectedSigning}
+        signing={activeSigning}
         onAcceptInvitation={handleAcceptInvitation}
         onRegister={handleRegisterSigning}
         isAccepting={acceptInvitationMutation.isPending}

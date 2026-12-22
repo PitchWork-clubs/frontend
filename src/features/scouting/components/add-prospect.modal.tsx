@@ -16,7 +16,11 @@ interface AddProspectModalProps {
   isLoading?: boolean;
 }
 
-export function AddProspectModal({
+export function AddProspectModal(props: AddProspectModalProps) {
+  return props.isOpen ? <AddProspectModalContent {...props} /> : null;
+}
+
+function AddProspectModalContent({
   isOpen,
   onClose,
   onCreateTarget,
@@ -27,16 +31,6 @@ export function AddProspectModal({
   const [currentClub, setCurrentClub] = useState("");
   const [status, setStatus] = useState<ScoutingStatus>("WATCHING");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (isOpen) {
-      setExternalName("");
-      setPrimaryPosition("Striker");
-      setCurrentClub("");
-      setStatus("WATCHING");
-      setError("");
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

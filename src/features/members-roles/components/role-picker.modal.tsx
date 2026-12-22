@@ -14,7 +14,13 @@ interface RolePickerModalProps {
   isLoading?: boolean;
 }
 
-export function RolePickerModal({
+export function RolePickerModal(props: RolePickerModalProps) {
+  return props.isOpen && props.member ? (
+    <RolePickerModalContent key={props.member.id} {...props} />
+  ) : null;
+}
+
+function RolePickerModalContent({
   isOpen,
   onClose,
   member,
@@ -23,14 +29,7 @@ export function RolePickerModal({
 }: RolePickerModalProps) {
   const { data: roles = [] } = useRoles();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedRoleId, setSelectedRoleId] = useState<string>("");
-
-  useEffect(() => {
-    if (member) {
-      setSelectedRoleId(member.roleId);
-    }
-    setSearchQuery("");
-  }, [member, isOpen]);
+  const [selectedRoleId, setSelectedRoleId] = useState<string>(member?.roleId || "");
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
