@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useEffect, useLayoutEffect, useState, useMemo, useSyncExternalStore } from "react";
+import React, { createContext, useCallback, useEffect, useLayoutEffect, useState, useMemo, useSyncExternalStore } from "react";
 import type {
   ThemeMode,
   ResolvedThemeMode,
@@ -112,11 +112,11 @@ export function ThemeProvider({
     setCookie(THEME_COOKIE_NAME, newMode);
   };
 
-  const setBrand = (newBrand: ClubBrand, clubId?: string) => {
+  const setBrand = useCallback((newBrand: ClubBrand, clubId?: string) => {
     setBrandOverride(newBrand);
     const activeClubId = clubId || getStoredActiveClubId();
     if (activeClubId) persistClubTheme(activeClubId, newBrand, resolvedMode);
-  };
+  }, [resolvedMode]);
 
   // Apply theme tokens to document root
   useIsomorphicLayoutEffect(() => {
@@ -133,7 +133,7 @@ export function ThemeProvider({
       brand,
       setBrand,
     }),
-    [mode, resolvedMode, brand]
+    [mode, resolvedMode, brand, setBrand]
   );
 
   return (
