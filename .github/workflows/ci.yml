@@ -95,7 +95,7 @@ jobs:
         run: >-
           "${RUNNER_TEMP}/trivy" fs
           --scanners vuln,misconfig,secret
-          --vuln-type library
+          --pkg-types library
           --severity HIGH,CRITICAL
           --ignore-unfixed
           --exit-code 1
