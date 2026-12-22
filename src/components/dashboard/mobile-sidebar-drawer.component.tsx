@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useCurrentClub } from "@/hooks/use-current-club.hook";
 import { MOCK_USER } from "@/mocks/user.mock";
@@ -16,10 +18,15 @@ interface MobileSidebarDrawerProps {
 
 export function MobileSidebarDrawer({ open, onClose, initialClubId }: MobileSidebarDrawerProps) {
   const { activeClub, clubs, setActiveClub } = useCurrentClub(initialClubId);
+  const hasMounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
-  if (!open) return null;
+  if (!open || !hasMounted) return null;
 
-  return (
+  return createPortal((
     <>
       {/* Overlay */}
       <div
@@ -68,5 +75,5 @@ export function MobileSidebarDrawer({ open, onClose, initialClubId }: MobileSide
         </div>
       </aside>
     </>
-  );
+  ), document.body);
 }
